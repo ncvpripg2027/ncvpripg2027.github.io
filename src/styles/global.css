@@ -527,6 +527,8 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; bord
   .news-list[data-reveal='pending'], .home-main > section:nth-child(odd)[data-reveal='pending'] { transform: translateX(-48px); }
   .person[data-reveal='pending'], .stat[data-reveal='pending'] { transform: translateY(24px) scale(0.85); }
   .card[data-reveal='pending'], .feature[data-reveal='pending'] { transform: translateY(56px) scale(0.96); }
+  .prose > p[data-reveal='pending'], .prose > ul[data-reveal='pending'], .prose > ol[data-reveal='pending'], .btn-row[data-reveal='pending'] { transform: translateY(28px); }
+  .topic-list li[data-reveal='pending'] { transform: translateX(-16px); }
   [data-reveal='in'] { opacity: 1; transform: none; }
   .person[data-reveal], .stat[data-reveal] { transition-timing-function: var(--ease-spring); }
 }

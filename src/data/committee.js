@@ -82,6 +82,13 @@ export const committee = [
     ],
   },
   {
+    title: 'AI for Science Chairs',
+    members: [
+      p('Dr. Sai Phani Kumar Vangala', 'IISER Bhopal', 'sai-phani'),
+      pendingChair,
+    ],
+  },
+  {
     title: 'Publication Chairs',
     members: [
       p('Dr. Samiran Das', 'IISER Bhopal', 'samiran-das'),

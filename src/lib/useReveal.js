@@ -5,6 +5,9 @@ const SELECTOR = [
   '.home-main > section', '.sidebar > div', '.section-head', '.people-group', '.person', '.feature',
   '.card', '.dates', '.table-wrap', '.callout', '.prose > h2', '.slot', '.stat', '.news-list li',
   '.place', '.place-feature', '.highlight', '.gallery-strip img',
+  // Running text on the call and information pages: paragraphs, lists, topic lists, button rows.
+  '.section .prose > p', '.section .prose > ul:not(.topic-list)', '.section .prose > ol',
+  '.topic-list li', '.container > .btn-row', '.prose > .btn-row',
 ].join(',');
 
 // Scroll-reveal with IntersectionObserver. Only elements that start BELOW the
