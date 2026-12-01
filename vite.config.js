@@ -1,0 +1,38 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// Make `vite preview` behave like the production Apache rules (dist/.htaccess):
+// 301 for moved URLs and trailing slashes, and a real 404 page for unknown URLs.
+function previewLikeApache() {
+  return {
+    name: 'preview-like-apache',
+    configurePreviewServer(server) {
+      const dist = path.resolve('dist');
+      const base = server.config.base.replace(/\/+$/, '');
+      server.middlewares.use((req, res, next) => {
+        const url = new URL(req.originalUrl || req.url, 'http://x');
+        let p = decodeURIComponent(url.pathname);
+        if (base && p.startsWith(base)) p = p.slice(base.length) || '/';
+        const redirect = (to) => { res.statusCode = 301; res.setHeader('Location', base + to + url.search); res.end(); };
+        if (/^\/day[1-3]\/?$/.test(p)) return redirect('/program');
+        if (/^\/(call-for-abstract|accepted-abstracts|srs)\/?$/.test(p)) return redirect('/calls');
+        if (p.length > 1 && p.endsWith('/')) return redirect(p.replace(/\/+$/, ''));
+        if (p === '/' || fs.existsSync(path.join(dist, p)) || fs.existsSync(path.join(dist, `${p}.html`))) return next();
+        res.statusCode = 404;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(fs.readFileSync(path.join(dist, '404.html')));
+      });
+    },
+  };
+}
+
+// BASE_PATH: '/' for a domain root (custom domain), or '/<repo>/' for a GitHub Pages project site.
+const base = process.env.BASE_PATH ? `/${process.env.BASE_PATH.replace(/^\/+|\/+$/g, '')}/`.replace('//', '/') : '/';
+
+export default defineConfig({
+  base,
+  plugins: [react(), previewLikeApache()],
+  build: { sourcemap: false, assetsInlineLimit: 0 },
+});

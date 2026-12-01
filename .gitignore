@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+.shots
+*.log
+.DS_Store
+
+# Local setup notes (contain personal account names and paths)
+GITHUB_SETUP.md
