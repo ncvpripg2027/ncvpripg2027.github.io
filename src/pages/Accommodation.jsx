@@ -22,10 +22,7 @@ const mail = <a href={`mailto:${site.email}`}>{site.email}</a>;
 
 export default function Accommodation() {
   return (
-    <Page
-      title="Accommodation"
-      lede={`Information on places to stay for ${site.short} ${site.year} at IISER Bhopal, ${site.dates}.`}
-    >
+    <Page title="Accommodation">
       <Section id="status" variant="tight">
         <Callout title="Booking details will be announced">
           <p>

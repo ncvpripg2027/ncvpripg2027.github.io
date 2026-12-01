@@ -736,9 +736,7 @@ main > .places-cta:last-child { margin-bottom: 0; }
 @keyframes page-enter { from { opacity: 0; } }
 
 /* ---------- Add to calendar ---------- */
-.add-to-calendar p { margin-top: var(--s-2); }
 @media print {
-  /* Buttons are not printed, so the line explaining the button goes too. */
   .add-to-calendar { display: none; }
 }
 

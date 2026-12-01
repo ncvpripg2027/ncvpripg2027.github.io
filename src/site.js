@@ -55,19 +55,13 @@ export const nav = [
     items: [
       { label: 'All calls', to: '/calls' },
       { label: 'Call for Papers', to: '/call-for-papers' },
+      { label: 'Author Guidelines', to: '/author-guidelines' },
       { label: 'Call for Challenges', to: '/call-for-challenges' },
       { label: 'Call for Tutorials', to: '/call-for-tutorials' },
       { label: 'Call for Demos', to: '/call-for-demos' },
       { label: 'Early Career Research Forum', to: '/early-career-research-forum' },
       { label: 'Call for Blog Posts', to: '/call-for-blog-posts' },
       { label: 'Call for Sponsorship', to: '/call-for-sponsorship' },
-    ],
-  },
-  {
-    label: 'Authors',
-    items: [
-      { label: 'Important Dates', to: '/important-dates' },
-      { label: 'Author Guidelines', to: '/author-guidelines' },
     ],
   },
   {

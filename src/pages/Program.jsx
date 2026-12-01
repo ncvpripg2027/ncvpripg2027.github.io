@@ -76,7 +76,7 @@ function Schedule() {
     };
   });
   return (
-    <Page title="Conference Program Schedule" lede="Full schedule for all three days listed below.">
+    <Page title="Conference Program Schedule">
       <Section>
         <Tabs tabs={tabs} initial={day} label="Conference days" />
         <div style={{ marginTop: 'var(--s-7)' }}>

@@ -14,10 +14,6 @@ export default function AddToCalendar() {
       <Button href={href} variant="secondary" download={CALENDAR_FILENAME} type="text/calendar">
         Add dates to your calendar (.ics)
       </Button>
-      <p className="small muted">
-        All the important dates as all-day events in one file, for Google Calendar, Outlook
-        or Apple Calendar.
-      </p>
     </div>
   );
 }

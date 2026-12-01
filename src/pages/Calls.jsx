@@ -55,10 +55,7 @@ const calls = [
 
 export default function Calls() {
   return (
-    <Page
-      title="Calls"
-      lede="Calls for papers, challenges, tutorials, demos, the Early Career Research Forum, blog posts and sponsorship."
-    >
+    <Page title="Calls">
       <Section>
         <h2 className="visually-hidden">All calls</h2>
         <div className="grid grid--3">

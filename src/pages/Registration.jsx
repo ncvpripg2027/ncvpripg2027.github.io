@@ -42,8 +42,8 @@ export default function Registration() {
       <Section id="fees" title="Registration Fees">
         <ToBeAnnounced>
           Registration fees (IUPRAI members, non-members, students, industry, and tutorial / challenge / demo
-          participation) and the payment link for NCVPRIPG 2027 will be published here before early-bird registration
-          opens on June 1, 2027.
+          participation) and the payment link for NCVPRIPG 2027 will be published here before the early-bird
+          registration date, June 1, 2027.
         </ToBeAnnounced>
       </Section>
 

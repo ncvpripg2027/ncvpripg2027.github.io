@@ -71,7 +71,7 @@ export default function TravelInfo() {
       <Section
         id="getting-there"
         title="Getting to the campus"
-        intro="The nearest airport and railway stations are listed below. Distances and times are by road to IISER Bhopal; they are approximate and depend on traffic and route."
+        intro="Distances and times are by road to IISER Bhopal; they are approximate and depend on traffic and route."
       >
         <div className="stack-lg">
           <DataTable columns={columns} rows={arrivals} />
