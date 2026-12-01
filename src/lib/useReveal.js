@@ -8,6 +8,8 @@ const SELECTOR = [
   // Running text on the call and information pages: paragraphs, lists, topic lists, button rows.
   '.section .prose > p', '.section .prose > ul:not(.topic-list)', '.section .prose > ol',
   '.topic-list li', '.container > .btn-row', '.prose > .btn-row',
+  // Important Dates timeline: month labels and day rows.
+  '.tl-month__label', '.tl-day',
 ].join(',');
 
 // Scroll-reveal with IntersectionObserver. Only elements that start BELOW the

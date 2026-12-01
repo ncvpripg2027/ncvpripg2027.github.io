@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { nav, groupFor, partners, site } from '../site';
+import { nav, topLinks, groupFor, partners, site } from '../site';
 import { LogoStrip } from './ui';
 import { asset } from '../lib/base';
 import useReveal from '../lib/useReveal';
+import useSmoothScroll, { hasSmoothScroll, scrollPage } from '../lib/smoothScroll';
 import { routeFor, notFound } from '../routes';
 import { headFor, applyHead } from '../seo';
 
@@ -72,6 +73,9 @@ function Header() {
         <nav ref={navRef} id="primary-nav" className={`primary-nav${mobileOpen ? ' is-open' : ''}`} aria-label="Main">
           <ul>
             <li className="nav-item"><NavLink className="nav-link" to="/" end>Home</NavLink></li>
+            {topLinks.map((l) => (
+              <li key={l.to} className="nav-item"><NavLink className="nav-link" to={l.to}>{l.label}</NavLink></li>
+            ))}
             {nav.map((g) => {
               const key = g.label.toLowerCase();
               const open = openMenu === key;
@@ -179,7 +183,7 @@ function ScrollChrome() {
         className={`to-top${showTop ? ' is-visible' : ''}`}
         aria-label="Back to top"
         tabIndex={showTop ? 0 : -1}
-        onClick={() => window.scrollTo({ top: 0 })}
+        onClick={() => scrollPage(0)}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
           <path d="M12 19V5M5 12l7-7 7 7" />
@@ -189,20 +193,44 @@ function ScrollChrome() {
   );
 }
 
+// Jump there at once. Without Lenis (phones, tablets) the browser would glide,
+// because global.css sets html { scroll-behavior: smooth }, and a newly opened
+// page would fade in while it is still moving.
+function jumpTo(target) {
+  if (hasSmoothScroll()) scrollPage(target, { immediate: true });
+  else if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'instant' });
+  else target.scrollIntoView({ behavior: 'instant' });
+}
+
 export default function Layout() {
   const { pathname, hash } = useLocation();
   useReveal('main', pathname);
+  useSmoothScroll();
+  const lastPath = useRef(pathname);
+  // Soft fade when a new page opens (.page-enter in global.css). <main> is keyed
+  // by the path, so it is remounted together with the new page's content and the
+  // CSS animation plays once, on real content (lazy pages mount when loaded).
+  // Not on the page the visitor arrived on: that render must match the server
+  // HTML and stay visible while the app hydrates. #links keep the same <main>.
+  const landingPath = useRef(pathname);
+  const hasNavigated = useRef(false);
+  if (pathname !== landingPath.current) hasNavigated.current = true;
   // Keep <title>, description, canonical and social tags in sync with the route.
   useEffect(() => {
     const route = routeFor(pathname);
     applyHead(headFor(route || notFound, { isNotFound: !route }));
   }, [pathname]);
   useEffect(() => {
+    const samePage = lastPath.current === pathname;
+    lastPath.current = pathname;
+    // In-page #links: the smooth scroller glides to the target by itself.
+    if (samePage && hasSmoothScroll()) return;
+    // A new page starts at the top (or at its #target), without animation.
     if (hash) {
       const el = document.getElementById(hash.slice(1));
-      if (el) { el.scrollIntoView(); return; }
+      if (el) { jumpTo(el); return; }
     }
-    window.scrollTo(0, 0);
+    jumpTo(0);
   }, [pathname, hash]);
 
   return (
@@ -210,7 +238,7 @@ export default function Layout() {
       <a href="#main" className="skip-link">Skip to content</a>
       <ScrollChrome />
       <Header />
-      <main id="main" tabIndex={-1}>
+      <main key={pathname} id="main" tabIndex={-1} className={hasNavigated.current ? 'page-enter' : undefined}>
         <Outlet />
       </main>
       <Footer />

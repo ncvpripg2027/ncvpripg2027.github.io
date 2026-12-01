@@ -31,8 +31,20 @@ function previewLikeApache() {
 // BASE_PATH: '/' for a domain root (custom domain), or '/<repo>/' for a GitHub Pages project site.
 const base = process.env.BASE_PATH ? `/${process.env.BASE_PATH.replace(/^\/+|\/+$/g, '')}/`.replace('//', '/') : '/';
 
+// The calendar day on which the build (or dev server) started, as 'YYYY-MM-DD'.
+// The pre-rendered HTML and the first render in the browser must be identical,
+// so anything date-dependent (the "next deadline" line on the home page) uses
+// this fixed day first and switches to the visitor's real date after loading.
+// BUILD_DAY=2027-01-16 overrides it, for testing.
+const d = new Date();
+const pad = (n) => String(n).padStart(2, '0');
+const buildDay = /^\d{4}-\d{2}-\d{2}$/.test(process.env.BUILD_DAY || '')
+  ? process.env.BUILD_DAY
+  : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
 export default defineConfig({
   base,
+  define: { __BUILD_DAY__: JSON.stringify(buildDay) },
   plugins: [react(), previewLikeApache()],
   build: { sourcemap: false, assetsInlineLimit: 0 },
 });

@@ -10,6 +10,7 @@
     "build:spa": "vite build"
   },
   "dependencies": {
+    "lenis": "^1.3.29",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6"

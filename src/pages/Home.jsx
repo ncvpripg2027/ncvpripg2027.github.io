@@ -7,6 +7,7 @@ import { news } from '../data/news';
 import { committee } from '../data/committee';
 import { pastEditions } from '../data/pastEditions';
 import CountUp from '../components/CountUp';
+import NextDeadline from '../components/NextDeadline';
 
 const committeeCount = new Set(
   committee.flatMap(({ members }) => members.filter(({ pending }) => !pending).map(({ name }) => name)),
@@ -74,6 +75,8 @@ export default function Home() {
           </div>
         ))}
       </section>
+
+      <NextDeadline />
 
       <div className="home-cols">
         <div className="home-main">

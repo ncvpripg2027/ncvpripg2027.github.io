@@ -33,6 +33,11 @@ export const partners = [
   { src: asset('/assets/img/ccis-logo.png'), alt: 'Communications in Computer and Information Science (CCIS)' },
 ];
 
+// Pages linked directly in the header bar, right after Home.
+export const topLinks = [
+  { label: 'Important Dates', to: '/important-dates' },
+];
+
 // Primary navigation. Each group's `items` also drives the in-page section tabs.
 export const nav = [
   {
@@ -100,6 +105,8 @@ export const extraGroups = {
 };
 
 export function groupFor(pathname) {
+  // A page with its own header link highlights that link, not its menu group.
+  if (topLinks.some((l) => l.to === pathname)) return undefined;
   const g = nav.find((grp) => grp.items.some((i) => i.to && i.to === pathname));
   if (g) return g;
   const label = extraGroups[pathname];

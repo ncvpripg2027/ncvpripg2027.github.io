@@ -386,13 +386,21 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; bord
 @media (max-width: 480px) { .host-logo img { width: 40px; height: 40px; } .host-logo { padding-left: var(--s-3); } }
 .news-list a { color: var(--c-ink); }
 .news-list a:hover { color: var(--c-accent); }
+/* Desktop header: menu labels never wrap, and the bar may be a little wider
+   than the page column so every item fits on one line. */
+@media (min-width: 1024px) {
+  .site-header .container { max-width: 1320px; }
+  .nav-trigger, .nav-link { white-space: nowrap; }
+}
 /* Tighter header on small laptops so the menu fits on one line */
 @media (min-width: 1024px) and (max-width: 1240px) {
   .brand__meta { display: none; }
   .brand__name { font-size: 1.125rem; }
   .brand img, .host-logo img { width: 44px; height: 44px; }
   .nav-trigger, .nav-link { padding: 8px 6px; font-size: 0.875rem; }
+  .site-header .container { gap: var(--s-3); }
 }
+@media (min-width: 1024px) and (max-width: 1099px) { .nav-trigger, .nav-link { padding: 8px 4px; } }
 .banner__fullname { display: block; margin-top: 6px; font-size: var(--fs-md); font-weight: 400; color: var(--rust-100); line-height: 1.4; }
 
 /* ==========================================================================
@@ -434,6 +442,12 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; bord
   transform-origin: left;
 }
 .page-header h1::after { bottom: -2px; width: 120px; height: 4px; background: var(--rust-500); }
+
+/* Inertial scrolling (src/lib/smoothScroll.js). Lenis moves the page itself, so
+   the browser's own smooth scrolling is switched off while it runs. */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -708,3 +722,195 @@ main > .places-cta:last-child { margin-bottom: 0; }
 }
 @media (max-width: 600px) { .banner__title .say { display: block; margin: 2px 0 0; } }
 .dates__note { font-size: var(--fs-sm); font-weight: 400; color: var(--c-ink-3); }
+
+/* Soft fade when a page opens after a click inside the site (see Layout.jsx).
+   Layout puts .page-enter on <main> only after the first in-site navigation, so
+   the page a visitor lands on (the pre-rendered HTML) is never faded or hidden.
+   Opacity only, on purpose: a transform on <main> would turn it into the
+   containing block for position: fixed descendants and would shift the
+   positions the scroll-reveal script measures. No fill mode, so nothing is left
+   on <main> once the animation ends. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter { animation: page-enter 280ms var(--ease-out, ease-out); }
+}
+@keyframes page-enter { from { opacity: 0; } }
+
+/* ---------- Add to calendar ---------- */
+.add-to-calendar p { margin-top: var(--s-2); }
+@media print {
+  /* Buttons are not printed, so the line explaining the button goes too. */
+  .add-to-calendar { display: none; }
+}
+
+/* ---------- Dates timeline (components/DatesTimeline.jsx) ----------
+   One vertical rail with a marker per day. A filled marker and bold text mean
+   a deadline to act on; a hollow marker and regular text mean an announcement.
+   State (past / current / next) is set after mount through data-state and only
+   changes colours and markers, never the layout. */
+.timeline {
+  --tl-pad: 28px;            /* space kept free for the rail, left of the text */
+  --tl-x: 6px;               /* centre of the rail */
+  --tl-dot: 11px;
+  --tl-row: 1.5rem;          /* height of the first line of a day */
+  --tl-top: 6px;             /* padding above that line */
+  list-style: none; margin: 0; padding: 0; position: relative;
+}
+.timeline::before {
+  content: ''; position: absolute; left: calc(var(--tl-x) - 1px); top: 10px; bottom: 0; width: 2px;
+  background: var(--c-line-strong);
+}
+/* Room below the calendar-download block that sits above the timeline. */
+.add-to-calendar + .timeline { margin-top: var(--s-5); }
+.tl-month + .tl-month { margin-top: var(--s-4); }
+.tl-month__label {
+  padding-left: var(--tl-pad); margin-bottom: var(--s-1);
+  font-size: var(--fs-sm); font-weight: 600; line-height: var(--tl-row); color: var(--c-ink-3);
+}
+.tl-days, .tl-entries { list-style: none; margin: 0; padding: 0; }
+
+/* A day: marker on the rail, date (with the Next / Today label), then its entries. */
+.tl-day { position: relative; isolation: isolate; padding: 6px var(--s-3) 6px var(--tl-pad); }
+.tl-day::before {
+  content: ''; position: absolute; z-index: 1; box-sizing: border-box;
+  left: calc(var(--tl-x) - var(--tl-dot) / 2); top: calc(var(--tl-top) + (var(--tl-row) - var(--tl-dot)) / 2);
+  width: var(--tl-dot); height: var(--tl-dot); border-radius: 50%;
+  border: 2px solid var(--rust-500); background: var(--white);
+}
+.tl-day[data-kind='deadline']::before { border-color: var(--c-accent); background: var(--c-accent); }
+/* Band behind the day that is next or under way (transparent otherwise). */
+.tl-day::after {
+  content: ''; position: absolute; z-index: -1; left: calc(var(--tl-pad) - var(--s-3)); right: 0; top: 0; bottom: 0;
+  border-left: 3px solid transparent; background: transparent;
+}
+.tl-day__head { display: flex; align-items: center; gap: var(--s-3); min-height: var(--tl-row); }
+.tl-day__date { font-size: var(--fs-md); font-weight: 600; line-height: var(--tl-row); color: var(--c-ink); white-space: nowrap; }
+.tl-day__wd { font-size: var(--fs-sm); font-weight: 400; color: var(--c-ink-3); }
+.tl-day__num { font-variant-numeric: tabular-nums; }
+
+/* The label never wraps (that would move the rows below); on a very narrow
+   screen the "in 45 days" part is cut short instead. */
+.tl-flag { display: flex; align-items: center; gap: var(--s-2); min-width: 0; line-height: 1.25rem; white-space: nowrap; }
+.tl-flag__label {
+  flex: none; padding: 0 7px; border-radius: var(--radius); background: var(--c-accent); color: var(--white);
+  font-size: var(--fs-xs); font-weight: 600;
+}
+.tl-flag__when { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-sm); color: var(--c-ink-2); }
+
+/* An entry: the call (link to its page) and the event. */
+.tl-entry { display: flex; flex-wrap: wrap; column-gap: var(--s-2); font-size: 0.9375rem; line-height: var(--tl-row); }
+.tl-entry__event { color: var(--c-ink-2); }
+.tl-entry[data-kind='deadline'] .tl-entry__event { color: var(--c-ink); font-weight: 600; }
+.tl-entry__note { margin-left: var(--s-1); font-size: var(--fs-sm); font-weight: 400; color: var(--c-ink-3); white-space: nowrap; }
+/* Revised dates, as in the tables: old date struck through, new date highlighted. */
+.tl-entry__note del, .tl-conf__date del { color: var(--c-ink-3); font-size: var(--fs-sm); font-weight: 400; margin-right: var(--s-1); }
+.tl-entry__note ins, .tl-conf__date ins { text-decoration: none; color: var(--c-accent); font-weight: 600; }
+
+/* The conference: the last day, where the rail ends. A larger marker and a box. */
+.tl-day[data-kind='conference'] { --tl-dot: 15px; margin-top: var(--s-3); padding-right: 0; padding-bottom: 0; }
+.tl-day[data-kind='conference']::before {
+  border: 3px solid var(--white); background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-accent);
+}
+/* Hides the rail below the last marker. */
+.tl-day[data-kind='conference']::after {
+  left: calc(var(--tl-x) - 3px); right: auto; width: 6px; top: calc(var(--tl-top) + var(--tl-row) / 2);
+  border: 0; background: var(--c-bg);
+}
+.tl-conf {
+  max-width: 34rem; margin-top: var(--s-2); padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--rust-200); border-left: 3px solid var(--c-accent); background: var(--rust-50);
+}
+.tl-conf__title { font-size: var(--fs-lg); font-weight: 500; line-height: 1.3; }
+.tl-conf__date { margin-top: 2px; font-size: var(--fs-md); font-weight: 600; color: var(--c-accent); }
+
+/* ---- State (set after mount) ---- */
+.tl-day[data-state='past'] .tl-day__date,
+.tl-entry[data-state='past'] .tl-entry__event,
+.tl-entry[data-state='past'] .tl-entry__note { color: var(--c-ink-3); }
+.tl-entry[data-state='past'] a.tl-entry__call { color: var(--c-ink-3); text-decoration: underline; text-decoration-color: var(--c-line-strong); text-underline-offset: 3px; }
+.tl-entry[data-state='past'] a.tl-entry__call:hover { color: var(--c-accent-hover); }
+.tl-day[data-state='past']::before { border-color: var(--c-line-strong); background: var(--white); }
+.tl-day[data-state='past'][data-kind='deadline']::before { background: var(--c-line-strong); }
+
+.tl-day[data-state='next'] .tl-day__num, .tl-day[data-state='next'] .tl-day__mon,
+.tl-day[data-state='current'] .tl-day__num, .tl-day[data-state='current'] .tl-day__mon { color: var(--c-accent); }
+.tl-day[data-state='next']::before, .tl-day[data-state='current']::before { box-shadow: 0 0 0 4px var(--rust-200); }
+.tl-day[data-state='next']::after, .tl-day[data-state='current']::after { background: var(--rust-50); border-left-color: var(--rust-300); }
+
+.tl-day[data-kind='conference'][data-state='past']::before { background: var(--c-line-strong); box-shadow: 0 0 0 2px var(--c-line-strong); }
+.tl-day[data-kind='conference'][data-state='next']::before,
+.tl-day[data-kind='conference'][data-state='current']::before { box-shadow: 0 0 0 2px var(--c-accent), 0 0 0 6px var(--rust-200); }
+.tl-day[data-kind='conference'][data-state]::after { background: var(--c-bg); border: 0; }
+.tl-day[data-state='past'] .tl-conf { border-color: var(--c-line-strong); background: var(--white); }
+.tl-day[data-state='past'] .tl-conf__title, .tl-day[data-state='past'] .tl-conf__date { color: var(--c-ink-3); }
+
+/* ---- Wide screens: month | date | rail | entries, one line per entry ---- */
+@media (min-width: 960px) {
+  .timeline {
+    --tl-month: 9rem; --tl-date: 4.5rem; --tl-gap: 2.75rem;
+    --tl-pad: calc(var(--tl-date) + var(--tl-gap));
+    --tl-x: calc(var(--tl-month) + var(--tl-date) + var(--tl-gap) / 2);
+  }
+  .timeline::before { top: var(--s-4); }
+  .tl-month { display: grid; grid-template-columns: var(--tl-month) minmax(0, 1fr); }
+  .tl-month + .tl-month { margin-top: var(--s-2); }
+  .tl-month__label { padding: 6px 0 0; margin: 0; font-size: 0.9375rem; }
+  .tl-days { --tl-x: calc(var(--tl-date) + var(--tl-gap) / 2); }
+  .tl-day {
+    display: grid; grid-template-columns: var(--tl-date) var(--tl-gap) minmax(0, auto) auto;
+    justify-content: start; align-items: start; padding-left: 0;
+  }
+  .tl-day__head { display: contents; }
+  .tl-day__date { grid-column: 1; grid-row: 1; text-align: right; }
+  /* The month is in the left column here, so the date shows only the day. */
+  .tl-day__mon { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tl-entries { grid-column: 3; grid-row: 1; }
+  .tl-flag { grid-column: 4; grid-row: 1; margin-left: var(--s-5); min-height: var(--tl-row); }
+  .tl-entry { display: grid; grid-template-columns: 13.5rem auto; column-gap: var(--s-4); }
+  /* The conference row: date and label line up with the title inside the box. */
+  .tl-day[data-kind='conference'] { --tl-top: calc(6px + var(--s-3) + 2px); }
+  .tl-day[data-kind='conference'] .tl-day__date, .tl-day[data-kind='conference'] .tl-flag { margin-top: calc(var(--s-3) + 2px); }
+  .tl-conf { grid-column: 3; grid-row: 1; margin-top: 0; min-width: 26rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tl-day::before, .tl-day::after, .tl-conf {
+    transition: background-color var(--t-med) var(--ease-out), border-color var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease-out);
+  }
+  .tl-day__date, .tl-day__num, .tl-day__mon, .tl-entry__event, .tl-entry__note, .tl-conf__title, .tl-conf__date {
+    transition: color var(--t-med) var(--ease-out);
+  }
+  .tl-flag { animation: fade-in var(--t-med) var(--ease-out) both; }
+
+  /* Scroll reveal (useReveal): rows rise a short way along the rail. */
+  .tl-day[data-reveal='pending'], .tl-month__label[data-reveal='pending'] { transform: translateY(18px); }
+}
+
+@media print {
+  .tl-day::after { display: none; }
+}
+
+/* Home page: "next deadline" line (components/NextDeadline.jsx).
+   Sits under the stats strip and borrows its box: same border, same gap. */
+.next-deadline {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3);
+  margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--rust-200); background: var(--white);
+  font-size: 0.9375rem; color: var(--c-ink-2);
+}
+.next-deadline__lead, .next-deadline__date { font-weight: 600; color: var(--c-ink); }
+.next-deadline__date { white-space: nowrap; }
+/* The day count is filled in after the page loads. Its slot is always there
+   and is wider than the longest count ("in 188 days"), so the line never
+   reflows. The count and "All dates" stay together: on one row after the
+   sentence when it fits, otherwise on a row of their own below it. */
+.next-deadline__end { flex: 1 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+.next-deadline__count {
+  min-width: 6em; white-space: nowrap;
+  font-weight: 600; color: var(--c-accent); font-variant-numeric: tabular-nums;
+}
+.next-deadline__all { white-space: nowrap; }
+@media (max-width: 719px) { .next-deadline__text { flex-basis: 100%; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .next-deadline__count > span { display: inline-block; animation: rise-in 500ms var(--ease-out) both; }
+}
